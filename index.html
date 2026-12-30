@@ -2,66 +2,165 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Bình Chọn Poster</title>
   <link rel="icon" type="image/png" href="./logo1.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-  html, body {
-    max-width: 100%;
-    overflow-x: clip;
-  }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+    }
 
-  *, *::before, *::after {
-    box-sizing: border-box;
-  }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
-  .poster-aspect {
-    aspect-ratio: 3 / 4;
-  }
+    .poster-aspect {
+      aspect-ratio: 3 / 4;
+    }
 
-  .header-mai-bg {
-    background-color: #fefce8;
-    background-image: var(--header-bg-url, none);
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-  }
+    .header-mai-bg {
+      background-color: #fefce8;
+      background-image: var(--header-bg-url, none);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
 
-  #leaderboard {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 6px !important;
-    align-items: stretch !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow-x: clip !important;
-  }
-
-  #leaderboard > div {
-    min-width: 0 !important;
-    width: auto !important;
-    max-width: 100% !important;
-    flex: initial !important;
-    padding: 6px !important;
-    overflow-wrap: anywhere;
-  }
-
-  #leaderboard > div * {
-    max-width: 100%;
-    min-width: 0;
-  }
-
-  @media (min-width: 768px) {
     #leaderboard {
-      gap: 20px !important;
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+      align-items: stretch !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: clip !important;
     }
 
     #leaderboard > div {
-      padding: 12px !important;
+      min-width: 0 !important;
+      width: auto !important;
+      max-width: 100% !important;
+      flex: initial !important;
+      padding: 6px !important;
+      overflow-wrap: anywhere;
     }
-  }
-</style>
+
+    #leaderboard > div * {
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    @media (min-width: 768px) {
+      #leaderboard {
+        gap: 20px !important;
+      }
+
+      #leaderboard > div {
+        padding: 12px !important;
+      }
+    }
+
+    /* Modal xem poster full màn hình + nút chọn góc dưới phải */
+    #detailModal.poster-fullscreen-modal {
+      padding: 0;
+      overflow: hidden;
+      background: rgba(2, 6, 23, 0.96);
+    }
+
+    #detailModal .poster-stage-wrap {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));
+    }
+
+    #detailModal #modalImageStage {
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      padding: 0;
+      background: transparent;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #detailModal #modalImage {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+
+    #detailModal .poster-top-controls {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top));
+      right: 12px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #detailModal .poster-info-toggle {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    #detailModal .poster-close-corner {
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #fff;
+      font-size: 24px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #detailModal .poster-vote-corner-wrap {
+      position: fixed;
+      right: 14px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #detailModal .poster-info-drawer {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(70px + env(safe-area-inset-bottom));
+      z-index: 60;
+      max-width: 540px;
+      margin: 0 auto;
+      max-height: 48dvh;
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.97);
+      color: #0f172a;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen font-sans pb-24">
   <!-- Header -->
@@ -82,6 +181,7 @@
       </h1>
     </div>
   </header>
+
   <!-- Thanh thông tin + đếm lựa chọn -->
   <div class="bg-slate-50 border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -93,6 +193,7 @@
       </div>
     </div>
   </div>
+
   <main class="max-w-7xl mx-auto px-4 pt-6 pb-6 space-y-6">
     <!-- BẢNG XẾP HẠNG -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-5">
@@ -106,6 +207,7 @@
         <div class="col-span-3 text-sm text-slate-400">Đang tải dữ liệu...</div>
       </div>
     </section>
+
     <!-- Ô tìm kiếm + nút xóa lựa chọn -->
     <section class="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center">
       <input
@@ -123,11 +225,13 @@
         Bỏ chọn tất cả
       </button>
     </section>
+
     <!-- Lưới Poster -->
     <section id="posterGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
       <div class="col-span-full text-center py-12 text-slate-400">Đang tải danh sách poster từ Google Sheets...</div>
     </section>
   </main>
+
   <!-- Thanh gửi bình chọn cố định dưới đáy -->
   <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg z-40">
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
@@ -146,6 +250,7 @@
       </button>
     </div>
   </div>
+
   <!-- Modal Xác Thực SĐT & Zalo OTP -->
   <div id="otpModal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4" onclick="closeOtpModal(event)">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4" onclick="event.stopPropagation()">
@@ -221,50 +326,61 @@
       </div>
     </div>
   </div>
-  <!-- Modal Xem Chi Tiết -->
-  <div id="detailModal" class="fixed inset-0 bg-black/75 z-50 hidden overflow-y-auto overscroll-contain" onclick="closeModal(event)">
-    <div class="min-h-full w-full flex items-center justify-center p-2 sm:p-4 pb-24 sm:pb-4">
-      <div class="bg-white rounded-2xl max-w-6xl w-full max-h-[85vh] shadow-2xl grid grid-cols-1 md:grid-cols-[7fr_3fr] overflow-hidden" onclick="event.stopPropagation()">
-        <div
-          id="modalImageStage"
-          class="bg-slate-900 p-3 max-h-[85vh] overflow-auto relative select-none"
-        >
-          <img
-            id="modalImage"
-            src=""
-            alt="Poster"
-            draggable="false"
-            referrerpolicy="no-referrer"
-            onclick="toggleModalZoom()"
-            class="block w-full h-auto rounded-lg cursor-zoom-in transition-[width] duration-150"
-          />
-          <div class="sticky bottom-2 left-2 w-fit bg-slate-900/80 text-white text-xs px-2.5 py-1 rounded-lg pointer-events-none">
-            Click để zoom (1x / 2x), cuộn hoặc kéo chuột để xem hết ảnh
-          </div>
-        </div>
-        <div class="p-4 sm:p-5 flex flex-col justify-between space-y-4 overflow-y-auto max-h-[85vh] border-t md:border-t-0 md:border-l border-slate-200">
-          <div class="space-y-3">
-            <div class="flex items-center justify-end">
-              <button type="button" onclick="hideModal()" class="text-slate-500 hover:text-slate-800 text-2xl leading-none font-bold px-2 py-1">&times;</button>
-            </div>
-            <h3 id="modalTitle" class="text-base sm:text-lg font-bold text-slate-900 leading-snug"></h3>
-            <p id="modalAuthor" class="text-xs sm:text-sm text-slate-600 font-medium"></p>
-            <hr class="border-slate-200" />
-            <p id="modalDescription" class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
-          </div>
-          <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
-            <div>
-              <span class="text-xs text-slate-500 block">Lượt bình chọn</span>
-              <span id="modalVotes" class="text-xl font-bold text-indigo-600">0</span>
-            </div>
-            <button id="modalVoteBtn" type="button" class="px-4 py-2.5 rounded-xl font-semibold text-sm transition shadow-sm"></button>
-          </div>
-        </div>
+
+  <!-- Modal Xem Chi Tiết Full Màn Hình -->
+  <div id="detailModal" class="poster-fullscreen-modal fixed inset-0 z-50 hidden select-none" onclick="closeModal(event)">
+    <div class="poster-top-controls" onclick="event.stopPropagation()">
+      <button
+        type="button"
+        onclick="toggleModalInfoDrawer()"
+        class="poster-info-toggle shadow-lg"
+      >
+        Chi tiết
+      </button>
+      <button
+        type="button"
+        onclick="hideModal()"
+        aria-label="Đóng"
+        class="poster-close-corner shadow-lg"
+      >&times;</button>
+    </div>
+
+    <div class="poster-stage-wrap" onclick="closeModal(event)">
+      <div id="modalImageStage" onclick="event.stopPropagation()">
+        <img
+          id="modalImage"
+          src=""
+          alt="Poster"
+          draggable="false"
+          referrerpolicy="no-referrer"
+          onclick="toggleModalZoom()"
+          class="cursor-zoom-in transition-[width] duration-150"
+        />
       </div>
     </div>
+
+    <div id="modalInfoDrawer" class="poster-info-drawer hidden space-y-2" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-2">
+        <h3 id="modalTitle" class="text-base font-bold text-slate-900 leading-snug"></h3>
+        <button type="button" onclick="toggleModalInfoDrawer(false)" class="text-slate-500 font-bold px-1">&times;</button>
+      </div>
+      <p id="modalAuthor" class="text-xs text-slate-600 font-medium"></p>
+      <p id="modalDescription" class="text-xs text-slate-700 leading-relaxed whitespace-pre-line"></p>
+    </div>
+
+    <div class="poster-vote-corner-wrap" onclick="event.stopPropagation()">
+      <span id="modalVotes" class="hidden">0</span>
+      <button
+        id="modalVoteBtn"
+        type="button"
+        class="px-4 py-2.5 rounded-full font-semibold text-sm transition shadow-xl"
+      ></button>
+    </div>
   </div>
+
   <!-- Toast thông báo -->
   <div id="toast" class="fixed bottom-20 right-5 bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-[60]"></div>
+
   <script>
     const MAX_VOTES = 3;
     const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwExB07DGmzA2a-GB2n0ViCmZunkYqeLbrgzlLDhEwliDbbuCdNeEOIaha-xUqzOgyH/exec';
@@ -292,11 +408,13 @@
       toast.classList.remove('opacity-0');
       setTimeout(() => toast.classList.add('opacity-0'), 3500);
     }
+
     function normalizePhone(raw) {
       const digits = String(raw || '').replace(/\D/g, '');
       if (/^84\d{9}$/.test(digits)) return '0' + digits.slice(2);
       return digits;
     }
+
     function syncSelectionToHash(idsArray) {
       try {
         const cleanIds = (idsArray || []).map(String).filter(Boolean).slice(0, MAX_VOTES);
@@ -306,6 +424,7 @@
         }
       } catch (e) {}
     }
+
     function readSelectionFromHash() {
       try {
         const m = String(window.location.hash || '').match(/vote=([^&]+)/);
@@ -315,6 +434,7 @@
         return [];
       }
     }
+
     function saveVoteDraft() {
       try {
         const ids = Array.from(selectedIds).slice(0, MAX_VOTES);
@@ -331,6 +451,7 @@
         syncSelectionToHash(ids);
       } catch (e) {}
     }
+
     function clearVoteDraft() {
       try {
         otpModalDismissedByUser = false;
@@ -338,6 +459,7 @@
         syncSelectionToHash([]);
       } catch (e) {}
     }
+
     function restoreVoteDraft() {
       try {
         let draft = null;
@@ -374,6 +496,7 @@
         draftRestoredOnce = true;
       } catch (e) {}
     }
+
     async function pasteOtpFromClipboard() {
       const otpInput = document.getElementById('otpInput');
       const errEl = document.getElementById('otpModalError');
@@ -399,6 +522,7 @@
         showToast('Trình duyệt chặn đọc clipboard, hãy dán thủ công vào ô OTP.');
       }
     }
+
     function callJsonp(params = {}, timeoutMs = 15000) {
       return new Promise((resolve, reject) => {
         const cbName = 'vpJsonpCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
@@ -436,6 +560,7 @@
         document.body.appendChild(script);
       });
     }
+
     async function callApi(action, data = {}) {
       const response = await fetch(APPS_SCRIPT_API_URL, {
         method: 'POST',
@@ -454,6 +579,7 @@
       }
       return json;
     }
+
     function removeVietnameseAccents(str) {
       return String(str || '')
         .normalize('NFD')
@@ -463,6 +589,7 @@
         .toLowerCase()
         .trim();
     }
+
     function normalizeImageUrl(url) {
       const clean = String(url || '').replace(/[\r\n]+/g, '').trim();
       if (!clean) return '';
@@ -471,6 +598,7 @@
       if (match && match[1]) return `https://lh3.googleusercontent.com/d/${match[1]}`;
       return clean;
     }
+
     function applyHeaderBackground() {
       const header = document.getElementById('siteHeader');
       if (!header) return;
@@ -480,6 +608,7 @@
       tester.onload = () => header.style.setProperty('--header-bg-url', `url("${url}")`);
       tester.src = url;
     }
+
     function updateSelectionBar() {
       const count = selectedIds.size;
       document.getElementById('voteCountBadge').textContent = `${count}/${MAX_VOTES}`;
@@ -497,6 +626,7 @@
       }
       saveVoteDraft();
     }
+
     function toggleSelectPoster(posterId) {
       const idStr = String(posterId);
       if (selectedIds.has(idStr)) {
@@ -513,6 +643,7 @@
       renderGrid();
       if (currentModalPosterId) updateModalState(currentModalPosterId);
     }
+
     function clearSelection() {
       selectedIds.clear();
       otpModalDismissedByUser = false;
@@ -520,6 +651,7 @@
       renderGrid();
       if (currentModalPosterId) updateModalState(currentModalPosterId);
     }
+
     async function loadPosters() {
       try {
         const json = await callJsonp({ action: 'posters' });
@@ -536,6 +668,7 @@
         showToast(err && err.message ? err.message : 'Không thể tải danh sách poster.');
       }
     }
+
     function renderLeaderboard() {
       const totalVotes = posters.reduce((sum, p) => sum + (Number(p.votes) || 0), 0);
       const totalLabel = document.getElementById('totalVotesLabel');
@@ -571,6 +704,7 @@
         `;
       }).join('');
     }
+
     function renderGrid() {
       const keyword = removeVietnameseAccents(document.getElementById('searchInput').value);
       const grid = document.getElementById('posterGrid');
@@ -611,6 +745,7 @@
         `;
       }).join('');
     }
+
     function openOtpModal(options = {}) {
       if (selectedIds.size === 0) return;
       otpModalDismissedByUser = false;
@@ -628,14 +763,17 @@
       }
       saveVoteDraft();
     }
+
     function hideOtpModal() {
       otpModalDismissedByUser = true;
       document.getElementById('otpModal').classList.add('hidden');
       saveVoteDraft();
     }
+
     function closeOtpModal(e) {
       if (e && e.target && e.target.id === 'otpModal') hideOtpModal();
     }
+
     function startOtpCooldown(seconds = 120) {
       const btn = document.getElementById('sendOtpBtn');
       const textEl = document.getElementById('otpCooldownText');
@@ -654,6 +792,7 @@
         }
       }, 1000);
     }
+
     async function requestOtp() {
       const errEl = document.getElementById('otpModalError');
       const hintEl = document.getElementById('mockOtpHint');
@@ -685,6 +824,7 @@
         errEl.textContent = err && err.message ? err.message : 'Không gửi được OTP.';
       }
     }
+
     async function confirmVoteWithOtp() {
       if (isSubmittingOtp) return;
       const errEl = document.getElementById('otpModalError');
@@ -725,25 +865,40 @@
         confirmBtn.textContent = 'Xác nhận bình chọn';
       }
     }
+
     function updateModalState(posterId) {
       const p = posters.find((item) => String(item.id) === String(posterId));
       if (!p) return;
       const idStr = String(p.id);
       const checked = selectedIds.has(idStr);
-      document.getElementById('modalVotes').textContent = Number(p.votes) || 0;
+      const votes = Number(p.votes) || 0;
+      document.getElementById('modalVotes').textContent = votes;
       const btn = document.getElementById('modalVoteBtn');
-      btn.textContent = checked ? '✓ Đã chọn vote' : '+ Chọn vote';
-      btn.className = `px-4 py-2.5 rounded-xl font-semibold text-sm transition shadow-sm ${checked ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-900 hover:bg-slate-300'}`;
+      btn.textContent = checked ? `✓ Đã chọn (${votes})` : `+ Chọn vote (${votes})`;
+      btn.className = `px-4 py-2.5 rounded-full font-semibold text-sm transition shadow-xl ${
+        checked ? 'bg-indigo-600 text-white' : 'bg-amber-400 text-slate-950 hover:bg-amber-300'
+      }`;
       btn.onclick = () => toggleSelectPoster(idStr);
     }
+
+    function toggleModalInfoDrawer(forceState) {
+      const drawer = document.getElementById('modalInfoDrawer');
+      if (!drawer) return;
+      if (typeof forceState === 'boolean') {
+        drawer.classList.toggle('hidden', !forceState);
+      } else {
+        drawer.classList.toggle('hidden');
+      }
+    }
+
     function applyModalZoom(scale) {
       const stage = document.getElementById('modalImageStage');
       const imgEl = document.getElementById('modalImage');
       if (!stage || !imgEl) return;
       modalZoomScale = Math.min(2.5, Math.max(1, Number(scale.toFixed(2))));
       if (modalZoomScale <= 1) {
-        imgEl.style.width = '100%';
-        imgEl.style.maxWidth = '100%';
+        imgEl.style.width = '';
+        imgEl.style.maxWidth = '';
         imgEl.classList.remove('cursor-zoom-out', 'cursor-grabbing');
         imgEl.classList.add('cursor-zoom-in');
         stage.scrollLeft = 0;
@@ -756,6 +911,7 @@
         imgEl.classList.add('cursor-zoom-out');
       }
     }
+
     function toggleModalZoom() {
       if (imgMovedDuringClick) {
         imgMovedDuringClick = false;
@@ -763,6 +919,7 @@
       }
       applyModalZoom(modalZoomScale > 1 ? 1 : 2);
     }
+
     (function bindModalPanAndZoom() {
       const stage = document.getElementById('modalImageStage');
       const imgEl = document.getElementById('modalImage');
@@ -798,6 +955,7 @@
         imgEl.classList.remove('cursor-grabbing');
       });
     })();
+
     function openModal(posterId) {
       const p = posters.find((item) => String(item.id) === String(posterId));
       if (!p) return;
@@ -807,6 +965,7 @@
       document.getElementById('modalTitle').textContent = p.title;
       document.getElementById('modalAuthor').textContent = 'Tác giả: ' + p.author;
       document.getElementById('modalDescription').textContent = p.description || 'Chưa có mô tả chi tiết.';
+      toggleModalInfoDrawer(false);
       updateModalState(currentModalPosterId);
       applyModalZoom(1);
       const modal = document.getElementById('detailModal');
@@ -814,15 +973,21 @@
       modal.scrollTop = 0;
       document.body.style.overflow = 'hidden';
     }
+
     function hideModal() {
+      toggleModalInfoDrawer(false);
       document.getElementById('detailModal').classList.add('hidden');
       currentModalPosterId = null;
       applyModalZoom(1);
       document.body.style.overflow = '';
     }
+
     function closeModal(e) {
-      if (e && e.target && e.target.id === 'detailModal') hideModal();
+      if (e && e.target && (e.target.id === 'detailModal' || e.target.classList.contains('poster-stage-wrap'))) {
+        hideModal();
+      }
     }
+
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
         saveVoteDraft();
@@ -830,15 +995,18 @@
         restoreVoteDraft();
       }
     });
+
     window.addEventListener('pagehide', saveVoteDraft);
     window.addEventListener('pageshow', () => {
       if (draftRestoredOnce) restoreVoteDraft();
     });
+
     document.addEventListener('DOMContentLoaded', () => {
       const phoneEl = document.getElementById('phoneInput');
       if (phoneEl) phoneEl.addEventListener('input', saveVoteDraft);
       restoreVoteDraft();
     });
+
     applyHeaderBackground();
     loadPosters();
   </script>
