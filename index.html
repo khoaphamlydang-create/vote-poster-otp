@@ -7,34 +7,51 @@
   <link rel="icon" type="image/png" href="./logo1.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    .poster-aspect {
-      aspect-ratio: 3 / 4;
-    }
-    .header-mai-bg {
-      background-color: #fefce8;
-      background-image: var(--header-bg-url, none);
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-    }
+  html, body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  .poster-aspect {
+    aspect-ratio: 3 / 4;
+  }
+
+  .header-mai-bg {
+    background-color: #fefce8;
+    background-image: var(--header-bg-url, none);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  #leaderboard {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    align-items: stretch !important;
+    max-width: 100% !important;
+    overflow-x: clip !important;
+  }
+
+  #leaderboard > div {
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: 100% !important;
+    flex: initial !important;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 768px) {
     #leaderboard {
-      display: grid !important;
       grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-      gap: 8px !important;
-      align-items: stretch !important;
-      overflow-x: visible !important;
+      gap: 20px !important;
     }
-    #leaderboard > div {
-      min-width: 0 !important;
-      width: auto !important;
-      flex: initial !important;
-    }
-    @media (min-width: 768px) {
-      #leaderboard {
-        gap: 20px !important;
-      }
-    }
-  </style>
+  }
+</style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen font-sans pb-24">
   <!-- Header -->
