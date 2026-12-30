@@ -528,7 +528,7 @@
       const btn = document.getElementById('sendOtpBtn');
       btn.disabled = true;
       try {
-        await callApi('sendSmsOtp', {
+        await callApi('sendZaloOtp', {
           phone,
           posterIds: Array.from(selectedIds)
         });
@@ -561,7 +561,7 @@
       confirmBtn.disabled = true;
       confirmBtn.textContent = 'Đang xác thực...';
       try {
-        await callApi('submitVoteWithOtp', {
+        await callApi('submitVoteWithZaloOtp', {
           phone,
           otp,
           posterIds: Array.from(selectedIds)
