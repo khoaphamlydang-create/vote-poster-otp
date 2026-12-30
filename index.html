@@ -75,10 +75,21 @@
       max-height: none;
       padding: 0;
       background: transparent;
-      overflow: auto;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
+      scrollbar-width: none;
+    }
+    #detailModal #modalImageStage::-webkit-scrollbar {
+      display: none;
+    }
+    #detailModal #modalImageStage.is-zoomed {
+      overflow: auto;
+      scrollbar-width: auto;
+    }
+    #detailModal #modalImageStage.is-zoomed::-webkit-scrollbar {
+      display: initial;
     }
     #detailModal #modalImage {
       width: 100vw;
@@ -814,6 +825,7 @@
       if (!stage || !imgEl) return;
       modalZoomScale = Math.min(2.5, Math.max(1, Number(scale.toFixed(2))));
       if (modalZoomScale <= 1) {
+        stage.classList.remove('is-zoomed');
         imgEl.style.width = '';
         imgEl.style.height = '';
         imgEl.style.maxWidth = '';
@@ -822,6 +834,7 @@
         stage.scrollLeft = 0;
         stage.scrollTop = 0;
       } else {
+        stage.classList.add('is-zoomed');
         const baseWidth = Math.max(260, stage.clientWidth);
         imgEl.classList.remove('cursor-zoom-in');
         imgEl.style.maxWidth = 'none';
