@@ -63,7 +63,7 @@
       }
     }
 
-    /* Modal xem poster full màn hình + nút chọn góc dưới phải */
+    /* Modal xem poster full màn hình + chỉ còn nút thoát X ở trên + nút chọn góc dưới phải */
     #detailModal.poster-fullscreen-modal {
       padding: 0;
       overflow: hidden;
@@ -77,7 +77,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));
+      padding: env(safe-area-inset-top) 0 calc(16px + env(safe-area-inset-bottom));
     }
 
     #detailModal #modalImageStage {
@@ -93,35 +93,19 @@
     }
 
     #detailModal #modalImage {
-      width: auto;
-      height: auto;
-      max-width: 100%;
-      max-height: 100%;
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      max-height: none;
       object-fit: contain;
-      border-radius: 12px;
+      border-radius: 0;
     }
 
-    #detailModal .poster-top-controls {
+    #detailModal .poster-close-corner {
       position: fixed;
       top: calc(12px + env(safe-area-inset-top));
       right: 12px;
       z-index: 60;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    #detailModal .poster-info-toggle {
-      height: 40px;
-      padding: 0 14px;
-      border-radius: 9999px;
-      background: rgba(15, 23, 42, 0.82);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    #detailModal .poster-close-corner {
       width: 40px;
       height: 40px;
       border-radius: 9999px;
@@ -142,23 +126,6 @@
       display: flex;
       align-items: center;
       gap: 8px;
-    }
-
-    #detailModal .poster-info-drawer {
-      position: fixed;
-      left: 12px;
-      right: 12px;
-      bottom: calc(70px + env(safe-area-inset-bottom));
-      z-index: 60;
-      max-width: 540px;
-      margin: 0 auto;
-      max-height: 48dvh;
-      overflow-y: auto;
-      background: rgba(255, 255, 255, 0.97);
-      color: #0f172a;
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
     }
   </style>
 </head>
@@ -329,21 +296,12 @@
 
   <!-- Modal Xem Chi Tiết Full Màn Hình -->
   <div id="detailModal" class="poster-fullscreen-modal fixed inset-0 z-50 hidden select-none" onclick="closeModal(event)">
-    <div class="poster-top-controls" onclick="event.stopPropagation()">
-      <button
-        type="button"
-        onclick="toggleModalInfoDrawer()"
-        class="poster-info-toggle shadow-lg"
-      >
-        Chi tiết
-      </button>
-      <button
-        type="button"
-        onclick="hideModal()"
-        aria-label="Đóng"
-        class="poster-close-corner shadow-lg"
-      >&times;</button>
-    </div>
+    <button
+      type="button"
+      onclick="hideModal()"
+      aria-label="Đóng"
+      class="poster-close-corner shadow-lg"
+    >&times;</button>
 
     <div class="poster-stage-wrap" onclick="closeModal(event)">
       <div id="modalImageStage" onclick="event.stopPropagation()">
@@ -357,15 +315,6 @@
           class="cursor-zoom-in transition-[width] duration-150"
         />
       </div>
-    </div>
-
-    <div id="modalInfoDrawer" class="poster-info-drawer hidden space-y-2" onclick="event.stopPropagation()">
-      <div class="flex items-start justify-between gap-2">
-        <h3 id="modalTitle" class="text-base font-bold text-slate-900 leading-snug"></h3>
-        <button type="button" onclick="toggleModalInfoDrawer(false)" class="text-slate-500 font-bold px-1">&times;</button>
-      </div>
-      <p id="modalAuthor" class="text-xs text-slate-600 font-medium"></p>
-      <p id="modalDescription" class="text-xs text-slate-700 leading-relaxed whitespace-pre-line"></p>
     </div>
 
     <div class="poster-vote-corner-wrap" onclick="event.stopPropagation()">
@@ -881,16 +830,6 @@
       btn.onclick = () => toggleSelectPoster(idStr);
     }
 
-    function toggleModalInfoDrawer(forceState) {
-      const drawer = document.getElementById('modalInfoDrawer');
-      if (!drawer) return;
-      if (typeof forceState === 'boolean') {
-        drawer.classList.toggle('hidden', !forceState);
-      } else {
-        drawer.classList.toggle('hidden');
-      }
-    }
-
     function applyModalZoom(scale) {
       const stage = document.getElementById('modalImageStage');
       const imgEl = document.getElementById('modalImage');
@@ -898,15 +837,17 @@
       modalZoomScale = Math.min(2.5, Math.max(1, Number(scale.toFixed(2))));
       if (modalZoomScale <= 1) {
         imgEl.style.width = '';
+        imgEl.style.height = '';
         imgEl.style.maxWidth = '';
         imgEl.classList.remove('cursor-zoom-out', 'cursor-grabbing');
         imgEl.classList.add('cursor-zoom-in');
         stage.scrollLeft = 0;
         stage.scrollTop = 0;
       } else {
-        const baseWidth = Math.max(260, stage.clientWidth - 24);
+        const baseWidth = Math.max(260, stage.clientWidth);
         imgEl.classList.remove('cursor-zoom-in');
         imgEl.style.maxWidth = 'none';
+        imgEl.style.height = 'auto';
         imgEl.style.width = `${Math.round(baseWidth * modalZoomScale)}px`;
         imgEl.classList.add('cursor-zoom-out');
       }
@@ -962,10 +903,6 @@
       currentModalPosterId = String(p.id);
       const imgEl = document.getElementById('modalImage');
       imgEl.src = normalizeImageUrl(p.imageUrl);
-      document.getElementById('modalTitle').textContent = p.title;
-      document.getElementById('modalAuthor').textContent = 'Tác giả: ' + p.author;
-      document.getElementById('modalDescription').textContent = p.description || 'Chưa có mô tả chi tiết.';
-      toggleModalInfoDrawer(false);
       updateModalState(currentModalPosterId);
       applyModalZoom(1);
       const modal = document.getElementById('detailModal');
@@ -975,7 +912,6 @@
     }
 
     function hideModal() {
-      toggleModalInfoDrawer(false);
       document.getElementById('detailModal').classList.add('hidden');
       currentModalPosterId = null;
       applyModalZoom(1);
