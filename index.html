@@ -17,11 +17,28 @@
       background-position: center;
       background-repeat: no-repeat;
     }
+    #leaderboard {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+      align-items: stretch !important;
+      overflow-x: visible !important;
+    }
+    #leaderboard > div {
+      min-width: 0 !important;
+      width: auto !important;
+      flex: initial !important;
+    }
+    @media (min-width: 768px) {
+      #leaderboard {
+        gap: 20px !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen font-sans pb-24">
   <!-- Header -->
- <header id="siteHeader" class="header-mai-bg text-slate-900 shadow-md border-b border-amber-200/80">
+  <header id="siteHeader" class="header-mai-bg text-slate-900 shadow-md border-b border-amber-200/80">
     <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col items-center text-center">
       <div class="inline-flex items-center justify-center gap-2.5 mb-1.5">
         <img
@@ -49,7 +66,7 @@
       </div>
     </div>
   </div>
-<main class="max-w-7xl mx-auto px-4 pt-6 pb-6 space-y-6">
+  <main class="max-w-7xl mx-auto px-4 pt-6 pb-6 space-y-6">
     <!-- BẢNG XẾP HẠNG -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-5">
       <div class="flex items-center justify-between gap-2 mb-3 sm:mb-4">
@@ -68,7 +85,7 @@
         id="searchInput"
         type="text"
         oninput="renderGrid()"
-        placeholder="Tìm theo mã số, tên poster hoặc tác giả..."
+        placeholder="Tìm theo tên poster hoặc tác giả..."
         class="w-full sm:w-96 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
       />
       <button
@@ -190,8 +207,7 @@
         </div>
         <div class="p-4 sm:p-5 flex flex-col justify-between space-y-4 overflow-y-auto max-h-[85vh] border-t md:border-t-0 md:border-l border-slate-200">
           <div class="space-y-3">
-            <div class="flex items-center justify-between">
-              <span id="modalCode" class="px-2.5 py-1 bg-indigo-100 text-indigo-700 text-xs font-bold rounded-lg"></span>
+            <div class="flex items-center justify-end">
               <button type="button" onclick="hideModal()" class="text-slate-500 hover:text-slate-800 text-2xl leading-none font-bold px-2 py-1">&times;</button>
             </div>
             <h3 id="modalTitle" class="text-base sm:text-lg font-bold text-slate-900 leading-snug"></h3>
@@ -329,11 +345,11 @@
       if (count === 0) {
         summaryEl.textContent = 'Chưa chọn poster nào';
       } else {
-        const codes = Array.from(selectedIds).map((id) => {
+        const labels = Array.from(selectedIds).map((id) => {
           const p = posters.find((item) => String(item.id) === String(id));
-          return p ? p.code : id;
+          return p ? p.title : id;
         });
-        summaryEl.textContent = codes.join(', ');
+        summaryEl.textContent = labels.join(', ');
       }
     }
     function toggleSelectPoster(posterId) {
@@ -381,27 +397,26 @@
       const container = document.getElementById('leaderboard');
       const top3 = [...posters].sort((a, b) => (Number(b.votes) || 0) - (Number(a.votes) || 0)).slice(0, 3);
       if (!top3.length) {
-        container.innerHTML = '<div class="col-span-full text-sm text-slate-400 text-center py-6">Chưa có dữ liệu poster.</div>';
+        container.innerHTML = '<div class="col-span-3 text-sm text-slate-400 text-center py-6">Chưa có dữ liệu poster.</div>';
         return;
       }
       const styles = [
-        { badge: '🥇 Hạng 1', orderClass: 'order-1 md:order-2 md:-mt-3', cardClass: 'bg-amber-50/70 border-amber-300 shadow-lg', voteClass: 'text-amber-700' },
-        { badge: '🥈 Hạng 2', orderClass: 'order-2 md:order-1 md:mt-2', cardClass: 'bg-slate-50 border-slate-300 shadow-md', voteClass: 'text-slate-700' },
-        { badge: '🥉 Hạng 3', orderClass: 'order-3 md:order-3 md:mt-4', cardClass: 'bg-orange-50/60 border-orange-200 shadow-md', voteClass: 'text-orange-700' }
+        { badge: '🥇 Hạng 1', orderClass: 'order-2 md:-mt-3', cardClass: 'bg-amber-50/70 border-amber-300 shadow-lg', voteClass: 'text-amber-700' },
+        { badge: '🥈 Hạng 2', orderClass: 'order-1 md:mt-2', cardClass: 'bg-slate-50 border-slate-300 shadow-md', voteClass: 'text-slate-700' },
+        { badge: '🥉 Hạng 3', orderClass: 'order-3 md:mt-4', cardClass: 'bg-orange-50/60 border-orange-200 shadow-md', voteClass: 'text-orange-700' }
       ];
       container.innerHTML = top3.map((p, idx) => {
         const s = styles[idx];
         const votes = Number(p.votes) || 0;
         const pct = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
         return `
-          <div onclick="openModal('${String(p.id)}')" class="${s.orderClass} ${s.cardClass} rounded-2xl border p-4 cursor-pointer hover:-translate-y-0.5 transition flex flex-col gap-2">
-            <div class="flex items-center justify-between text-xs font-bold">
-              <span>${s.badge}</span>
-              <span class="text-slate-600 bg-white px-2 py-0.5 rounded-lg border">${p.code}</span>
+          <div onclick="openModal('${String(p.id)}')" class="${s.orderClass} ${s.cardClass} rounded-xl sm:rounded-2xl border p-2 sm:p-4 cursor-pointer hover:-translate-y-0.5 transition flex flex-col justify-between gap-1.5 sm:gap-2 min-w-0">
+            <div class="flex items-center justify-between gap-1 text-[10px] sm:text-xs font-bold">
+              <span class="truncate">${s.badge}</span>
             </div>
-            <div class="font-bold text-slate-900 text-sm line-clamp-2">${p.title}</div>
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-extrabold text-base ${s.voteClass}">${votes} phiếu</span>
+            <div class="font-bold text-slate-900 text-[11px] sm:text-sm leading-tight line-clamp-2 break-words">${p.title}</div>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 text-[10px] sm:text-xs">
+              <span class="font-extrabold text-xs sm:text-base ${s.voteClass} leading-none">${votes} <span class="font-semibold text-[10px] sm:text-xs">phiếu</span></span>
               <span class="text-slate-600">${pct}%</span>
             </div>
           </div>
@@ -413,7 +428,7 @@
       const grid = document.getElementById('posterGrid');
       const filtered = posters.filter((p) => {
         if (!keyword) return true;
-        return [p.code, p.title, p.author].some((v) => removeVietnameseAccents(v).includes(keyword));
+        return [p.title, p.author].some((v) => removeVietnameseAccents(v).includes(keyword));
       });
       if (!filtered.length) {
         grid.innerHTML = '<div class="col-span-full text-center py-10 text-slate-400">Không tìm thấy poster phù hợp.</div>';
@@ -427,7 +442,6 @@
           <article class="bg-white rounded-2xl border ${checked ? 'border-indigo-600 ring-2 ring-indigo-200' : 'border-slate-200'} overflow-hidden shadow-sm transition flex flex-col">
             <div class="relative poster-aspect bg-slate-100 cursor-pointer overflow-hidden" onclick="openModal('${idStr}')">
               <img src="${safeImg}" alt="${p.title}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover" />
-              <span class="absolute top-3 left-3 bg-slate-900/80 text-white text-xs font-bold px-2.5 py-1 rounded-lg">${p.code}</span>
             </div>
             <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
               <div>
@@ -454,7 +468,7 @@
       const listEl = document.getElementById('otpSelectedList');
       listEl.innerHTML = Array.from(selectedIds).map((id) => {
         const p = posters.find((item) => String(item.id) === String(id));
-        const label = p ? `${p.code} - ${p.title}` : id;
+        const label = p ? p.title : id;
         return `<span class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-xs font-semibold text-indigo-900">${label}</span>`;
       }).join('');
       document.getElementById('otpModalError').textContent = '';
@@ -634,7 +648,6 @@
       currentModalPosterId = String(p.id);
       const imgEl = document.getElementById('modalImage');
       imgEl.src = normalizeImageUrl(p.imageUrl);
-      document.getElementById('modalCode').textContent = p.code;
       document.getElementById('modalTitle').textContent = p.title;
       document.getElementById('modalAuthor').textContent = 'Tác giả: ' + p.author;
       document.getElementById('modalDescription').textContent = p.description || 'Chưa có mô tả chi tiết.';
