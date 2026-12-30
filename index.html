@@ -609,7 +609,7 @@
     function closeOtpModal(e) {
       if (e && e.target && e.target.id === 'otpModal') hideOtpModal();
     }
-    function startOtpCooldown(seconds = 60) {
+    function startOtpCooldown(seconds = 120) {
       const btn = document.getElementById('sendOtpBtn');
       const textEl = document.getElementById('otpCooldownText');
       clearInterval(otpTimer);
