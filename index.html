@@ -38,7 +38,6 @@
       </h1>
     </div>
   </header>
-
   <!-- Thanh thông tin + đếm lựa chọn -->
   <div class="bg-slate-50 border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -50,7 +49,6 @@
       </div>
     </div>
   </div>
-
   <main class="max-w-7xl mx-auto px-4 pt-6 pb-6 space-y-6">
     <!-- BẢNG XẾP HẠNG -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
@@ -64,7 +62,6 @@
         <div class="col-span-full text-sm text-slate-400">Đang tải dữ liệu...</div>
       </div>
     </section>
-
     <!-- Ô tìm kiếm + nút xóa lựa chọn -->
     <section class="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center">
       <input
@@ -82,13 +79,11 @@
         Bỏ chọn tất cả
       </button>
     </section>
-
     <!-- Lưới Poster -->
     <section id="posterGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
       <div class="col-span-full text-center py-12 text-slate-400">Đang tải danh sách poster từ Google Sheets...</div>
     </section>
   </main>
-
   <!-- Thanh gửi bình chọn cố định dưới đáy -->
   <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg z-40">
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
@@ -107,7 +102,6 @@
       </button>
     </div>
   </div>
-
   <!-- Modal Xác Thực SĐT & Zalo OTP -->
   <div id="otpModal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4" onclick="closeOtpModal(event)">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4" onclick="event.stopPropagation()">
@@ -154,6 +148,7 @@
             placeholder="Nhập mã OTP"
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tracking-widest font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
+          <p id="mockOtpHint" class="text-xs font-medium text-amber-700 mt-1 min-h-[16px]"></p>
         </div>
         <p id="otpModalError" class="text-xs font-medium text-rose-600 min-h-[16px]"></p>
       </div>
@@ -172,7 +167,6 @@
       </div>
     </div>
   </div>
-
   <!-- Modal Xem Chi Tiết -->
   <div id="detailModal" class="fixed inset-0 bg-black/75 z-50 hidden overflow-y-auto overscroll-contain" onclick="closeModal(event)">
     <div class="min-h-full w-full flex items-center justify-center p-2 sm:p-4 pb-24 sm:pb-4">
@@ -216,15 +210,12 @@
       </div>
     </div>
   </div>
-
   <!-- Toast thông báo -->
   <div id="toast" class="fixed bottom-20 right-5 bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-[60]"></div>
-
   <script>
     const MAX_VOTES = 3;
     const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwExB07DGmzA2a-GB2n0ViCmZunkYqeLbrgzlLDhEwliDbbuCdNeEOIaha-xUqzOgyH/exec';
     const HEADER_BG_IMAGE = './maivang.png';
-
     let posters = [];
     let selectedIds = new Set();
     let currentModalPosterId = null;
@@ -237,20 +228,17 @@
     let imgMovedDuringClick = false;
     let otpTimer = null;
     let isSubmittingOtp = false;
-
     function showToast(msg) {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
       toast.classList.remove('opacity-0');
       setTimeout(() => toast.classList.add('opacity-0'), 3500);
     }
-
     function normalizePhone(raw) {
       const digits = String(raw || '').replace(/\D/g, '');
       if (/^84\d{9}$/.test(digits)) return '0' + digits.slice(2);
       return digits;
     }
-
     function callJsonp(params = {}, timeoutMs = 15000) {
       return new Promise((resolve, reject) => {
         const cbName = 'vpJsonpCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
@@ -288,7 +276,6 @@
         document.body.appendChild(script);
       });
     }
-
     async function callApi(action, data = {}) {
       const response = await fetch(APPS_SCRIPT_API_URL, {
         method: 'POST',
@@ -307,7 +294,6 @@
       }
       return json;
     }
-
     function removeVietnameseAccents(str) {
       return String(str || '')
         .normalize('NFD')
@@ -317,7 +303,6 @@
         .toLowerCase()
         .trim();
     }
-
     function normalizeImageUrl(url) {
       const clean = String(url || '').replace(/[\r\n]+/g, '').trim();
       if (!clean) return '';
@@ -326,7 +311,6 @@
       if (match && match[1]) return `https://lh3.googleusercontent.com/d/${match[1]}`;
       return clean;
     }
-
     function applyHeaderBackground() {
       const header = document.getElementById('siteHeader');
       if (!header) return;
@@ -336,7 +320,6 @@
       tester.onload = () => header.style.setProperty('--header-bg-url', `url("${url}")`);
       tester.src = url;
     }
-
     function updateSelectionBar() {
       const count = selectedIds.size;
       document.getElementById('voteCountBadge').textContent = `${count}/${MAX_VOTES}`;
@@ -353,7 +336,6 @@
         summaryEl.textContent = codes.join(', ');
       }
     }
-
     function toggleSelectPoster(posterId) {
       const idStr = String(posterId);
       if (selectedIds.has(idStr)) {
@@ -369,14 +351,12 @@
       renderGrid();
       if (currentModalPosterId) updateModalState(currentModalPosterId);
     }
-
     function clearSelection() {
       selectedIds.clear();
       updateSelectionBar();
       renderGrid();
       if (currentModalPosterId) updateModalState(currentModalPosterId);
     }
-
     async function loadPosters() {
       try {
         const json = await callJsonp({ action: 'posters' });
@@ -392,7 +372,6 @@
         showToast(err && err.message ? err.message : 'Không thể tải danh sách poster.');
       }
     }
-
     function renderLeaderboard() {
       const totalVotes = posters.reduce((sum, p) => sum + (Number(p.votes) || 0), 0);
       const totalLabel = document.getElementById('totalVotesLabel');
@@ -429,7 +408,6 @@
         `;
       }).join('');
     }
-
     function renderGrid() {
       const keyword = removeVietnameseAccents(document.getElementById('searchInput').value);
       const grid = document.getElementById('posterGrid');
@@ -471,7 +449,6 @@
         `;
       }).join('');
     }
-
     function openOtpModal() {
       if (selectedIds.size === 0) return;
       const listEl = document.getElementById('otpSelectedList');
@@ -481,18 +458,16 @@
         return `<span class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-xs font-semibold text-indigo-900">${label}</span>`;
       }).join('');
       document.getElementById('otpModalError').textContent = '';
+      document.getElementById('mockOtpHint').textContent = '';
       document.getElementById('otpModal').classList.remove('hidden');
       document.getElementById('phoneInput').focus();
     }
-
     function hideOtpModal() {
       document.getElementById('otpModal').classList.add('hidden');
     }
-
     function closeOtpModal(e) {
       if (e && e.target && e.target.id === 'otpModal') hideOtpModal();
     }
-
     function startOtpCooldown(seconds = 60) {
       const btn = document.getElementById('sendOtpBtn');
       const textEl = document.getElementById('otpCooldownText');
@@ -511,11 +486,12 @@
         }
       }, 1000);
     }
-
     async function requestOtp() {
       const errEl = document.getElementById('otpModalError');
+      const hintEl = document.getElementById('mockOtpHint');
       const phone = normalizePhone(document.getElementById('phoneInput').value);
       errEl.textContent = '';
+      hintEl.textContent = '';
       if (!/^0\d{9}$/.test(phone)) {
         errEl.textContent = 'Vui lòng nhập số điện thoại 10 số hợp lệ (VD: 0901234567).';
         return;
@@ -523,18 +499,23 @@
       const btn = document.getElementById('sendOtpBtn');
       btn.disabled = true;
       try {
-        await callApi('sendZaloOtp', {
+        const res = await callApi('sendZaloOtp', {
           phone,
           posterIds: Array.from(selectedIds)
         });
-        showToast('Đã gửi mã OTP qua Zalo.');
+        if (res && res.mockOtp) {
+          document.getElementById('otpInput').value = String(res.mockOtp);
+          hintEl.textContent = `[MOCK TEST] Mã OTP: ${res.mockOtp} (đã tự điền)`;
+          showToast(`Mã OTP test: ${res.mockOtp}`);
+        } else {
+          showToast('Đã gửi mã OTP qua Zalo.');
+        }
         startOtpCooldown(60);
       } catch (err) {
         btn.disabled = false;
         errEl.textContent = err && err.message ? err.message : 'Không gửi được OTP.';
       }
     }
-
     async function confirmVoteWithOtp() {
       if (isSubmittingOtp) return;
       const errEl = document.getElementById('otpModalError');
@@ -561,6 +542,7 @@
         });
         hideOtpModal();
         document.getElementById('otpInput').value = '';
+        document.getElementById('mockOtpHint').textContent = '';
         selectedIds.clear();
         updateSelectionBar();
         await loadPosters();
@@ -573,7 +555,6 @@
         confirmBtn.textContent = 'Xác nhận bình chọn';
       }
     }
-
     function updateModalState(posterId) {
       const p = posters.find((item) => String(item.id) === String(posterId));
       if (!p) return;
@@ -585,7 +566,6 @@
       btn.className = `px-4 py-2.5 rounded-xl font-semibold text-sm transition shadow-sm ${checked ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-900 hover:bg-slate-300'}`;
       btn.onclick = () => toggleSelectPoster(idStr);
     }
-
     function applyModalZoom(scale) {
       const stage = document.getElementById('modalImageStage');
       const imgEl = document.getElementById('modalImage');
@@ -606,7 +586,6 @@
         imgEl.classList.add('cursor-zoom-out');
       }
     }
-
     function toggleModalZoom() {
       if (imgMovedDuringClick) {
         imgMovedDuringClick = false;
@@ -614,7 +593,6 @@
       }
       applyModalZoom(modalZoomScale > 1 ? 1 : 2);
     }
-
     (function bindModalPanAndZoom() {
       const stage = document.getElementById('modalImageStage');
       const imgEl = document.getElementById('modalImage');
@@ -650,7 +628,6 @@
         imgEl.classList.remove('cursor-grabbing');
       });
     })();
-
     function openModal(posterId) {
       const p = posters.find((item) => String(item.id) === String(posterId));
       if (!p) return;
@@ -668,20 +645,18 @@
       modal.scrollTop = 0;
       document.body.style.overflow = 'hidden';
     }
-
     function hideModal() {
       document.getElementById('detailModal').classList.add('hidden');
       currentModalPosterId = null;
       applyModalZoom(1);
       document.body.style.overflow = '';
     }
-
     function closeModal(e) {
       if (e && e.target && e.target.id === 'detailModal') hideModal();
     }
-
     applyHeaderBackground();
     loadPosters();
   </script>
 </body>
 </html>
+```[cite: 5]
